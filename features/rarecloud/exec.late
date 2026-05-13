@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# RareCloud feature: install K3s at the pinned version.
+#
+# Runs INSIDE the build chroot. There is no PID 1 systemd in the chroot,
+# so we MUST set INSTALL_K3S_SKIP_ENABLE + INSTALL_K3S_SKIP_START to
+# prevent the installer from attempting `systemctl daemon-reload` /
+# `systemctl enable k3s` (would error: "Failed to connect to bus").
+#
+# The installer writes /etc/systemd/system/k3s.service. Ignition enables
+# k3s.service on first boot via systemd.units[name="k3s.service", enabled=true]
+# (see Plan 05.1-05 per-host Ignition Secrets).
+#
+# Reference: Plan 05-04.1 bootstrap/cloud-init-template-server.yaml lines 76-113
+#            (cloud-init late-commands equivalent).
+set -Eeuo pipefail
+
+K3S_VERSION=v1.35.4+k3s1
+
+curl -sfL https://get.k3s.io | \
+  INSTALL_K3S_VERSION="$K3S_VERSION" \
+  INSTALL_K3S_SKIP_ENABLE=true \
+  INSTALL_K3S_SKIP_START=true \
+  sh -s - server

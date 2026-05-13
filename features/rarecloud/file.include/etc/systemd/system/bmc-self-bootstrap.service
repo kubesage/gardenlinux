@@ -1,0 +1,15 @@
+[Unit]
+Description=RareCloud BMC self-bootstrap (ipmitool user set + Secret label)
+After=k3s.service network-online.target
+Wants=k3s.service network-online.target
+ConditionPathExists=!/var/lib/rancher/bmc-self-creds.env
+
+[Service]
+Type=oneshot
+ExecStartPre=-/sbin/modprobe ipmi_devintf
+ExecStartPre=-/sbin/modprobe ipmi_si
+ExecStart=/usr/local/sbin/bmc-self-bootstrap.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

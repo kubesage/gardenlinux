@@ -1,0 +1,23 @@
+# RareCloud overlay package list — Phase 5.1 (locked 2026-05-13).
+#
+# Networking — OpenStack OVN + br-ex Phase 04.1 pattern; Plan 05-05
+# br-ex/SNAT Jobs need these pre-installed in the OS image so they can
+# run as Job containers with hostNetwork=true + nsenter pid=1.
+openvswitch-switch
+nftables
+iptables
+iptables-persistent
+conntrack
+
+# Virtualization — Nova compute hosts tenant VMs via libvirt-qemu
+libvirt-daemon-system
+libvirt-clients
+qemu-system-x86
+
+# BMC self-bootstrap helpers
+# NOTE: ipmitool is already in features/metal/pkg.include — included here
+# for documentation purposes; harmless duplicate.
+ipmitool
+jq
+openssl
+curl

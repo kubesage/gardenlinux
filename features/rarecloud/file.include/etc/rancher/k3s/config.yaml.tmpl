@@ -1,0 +1,18 @@
+# K3s server config — base template; per-host fields (token, node-name,
+# node-ip, advertise-address, bind-address, tls-san) are injected by Ignition
+# at firstboot from per-host /etc/rancher/k3s/config.yaml written by the
+# Ignition Secret. This .tmpl is a fallback / forensic reference; the actual
+# /etc/rancher/k3s/config.yaml at runtime is the one Ignition writes.
+flannel-backend: none
+disable-network-policy: true
+disable-kube-proxy: true
+disable:
+  - traefik
+  - servicelb
+  - metrics-server
+kubelet-arg:
+  - "max-pods=250"
+write-kubeconfig-mode: "0644"
+cluster-cidr: 10.42.0.0/16
+service-cidr: 10.43.0.0/16
+cluster-dns: 10.43.0.10

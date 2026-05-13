@@ -1,0 +1,2 @@
+description: "RareCloud overlay: K3s + OVS + libvirt + nftables + BMC self-bootstrap"
+type: element
