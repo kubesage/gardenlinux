@@ -3,10 +3,18 @@
 # Networking — OpenStack OVN + br-ex Phase 04.1 pattern; Plan 05-05
 # br-ex/SNAT Jobs need these pre-installed in the OS image so they can
 # run as Job containers with hostNetwork=true + nsenter pid=1.
+#
+# Note (2026-05-14): `iptables-persistent` removed — not in Garden Linux's
+# default repo (`repo.gardenlinux.io/gardenlinux` only ships GL-curated
+# packages; upstream Debian backup is disabled by `--gardenlinux-only`
+# in `bin/garden-debian-sources-list`). Phase 5 SNAT/br-ex pattern is
+# reconcile-loop-based (Jobs configure rules every reconcile), so
+# boot-persistent iptables-save/restore is not needed. `nftables` ships
+# its own systemd unit (`nftables.service`) which provides the same
+# boot-persistence story if we ever need it for nft-native rules.
 openvswitch-switch
 nftables
 iptables
-iptables-persistent
 conntrack
 
 # Virtualization — Nova compute hosts tenant VMs via libvirt-qemu
