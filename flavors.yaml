@@ -576,6 +576,20 @@ targets:
         test: true
         test-platform: false
         publish: true
+      # RareCloud / Phase 05.1 custom flavor: containerd host + metal kernel
+      # + rarecloud overlay (K3s + OVS + libvirt + nftables + ipmitool +
+      # BMC self-bootstrap) + PXE-bootable squashfs with Ignition firstboot.
+      # Consumed by ironcore-dev/boot-operator for buc2/buc3 PXE provisioning.
+      - features:
+          - chost
+          - metal
+          - rarecloud
+          - _pxe
+        arch: amd64
+        build: true
+        test: false
+        test-platform: false
+        publish: true
   - name: openstack
     category: hypervisor
     flavors:
