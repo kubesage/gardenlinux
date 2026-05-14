@@ -1,0 +1,39 @@
+[Unit]
+Description=K3s join via in-cluster token vendor (Path III)
+Documentation=https://github.com/RareCloudio/cloud-infa/blob/main/.planning/phases/05-ha-cutover/05-06-path-iii-infrastructure-PLAN.md
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/etc/rancher/k3s/config.yaml
+
+[Service]
+Type=notify
+EnvironmentFile=-/etc/default/k3s
+KillMode=process
+Delegate=yes
+LimitNOFILE=1048576
+LimitNPROC=infinity
+LimitCORE=infinity
+TasksMax=infinity
+TimeoutStartSec=0
+Restart=on-failure
+RestartSec=5
+
+# Path III in-cluster token fetch — retry until reachable. The token-vendor
+# Service lives at NodePort 30084 on every cluster node; buc1 is the
+# bootstrap target (37.120.140.206) which is reachable from every BMC
+# delivery network (verified Phase 04 host-network plumbing). Loop is
+# bounded by systemd's TimeoutStartSec=0 (no upper bound; failures roll
+# back via Restart=on-failure).
+ExecStartPre=/bin/sh -c 'until curl -fsS --max-time 5 http://37.120.140.206:30084/token > /var/lib/rancher/k3s-join-token && [ -s /var/lib/rancher/k3s-join-token ]; do echo "[k3s-join] token vendor not ready; retry in 2s"; sleep 2; done && chmod 600 /var/lib/rancher/k3s-join-token'
+
+# K3s 1.35 supports --token-file (verified upstream: `docker run --rm
+# rancher/k3s:v1.35.4-k3s1 server --help | grep token-file`).
+# /etc/rancher/k3s/config.yaml is written by Ignition at first-boot
+# (per rarecloud-infra flux/platform/k3s-join/
+#  k3s-join-ignition-template-configmap.yaml).
+ExecStart=/usr/local/bin/k3s server \
+  --config=/etc/rancher/k3s/config.yaml \
+  --token-file=/var/lib/rancher/k3s-join-token
+
+[Install]
+WantedBy=multi-user.target

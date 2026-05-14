@@ -1,18 +1,33 @@
-# K3s server config — base template; per-host fields (token, node-name,
-# node-ip, advertise-address, bind-address, tls-san) are injected by Ignition
-# at firstboot from per-host /etc/rancher/k3s/config.yaml written by the
-# Ignition Secret. This .tmpl is a fallback / forensic reference; the actual
-# /etc/rancher/k3s/config.yaml at runtime is the one Ignition writes.
-flannel-backend: none
-disable-network-policy: true
-disable-kube-proxy: true
-disable:
-  - traefik
-  - servicelb
-  - metrics-server
-kubelet-arg:
-  - "max-pods=250"
-write-kubeconfig-mode: "0644"
-cluster-cidr: 10.42.0.0/16
-service-cidr: 10.43.0.0/16
-cluster-dns: 10.43.0.10
+# Path III: this file is OVERWRITTEN at first-boot by Ignition.
+# It documents the expected shape. Do NOT bake values here — the
+# in-cluster SBC emitter (rarecloud-infra
+# flux/platform/k3s-join/k3s-join-ignition-template-configmap.yaml)
+# renders the real config per-Server using Server CR labels:
+#   rarecloud.io/role       (control-plane | agent)
+#   rarecloud.io/init       (true on the bootstrap server only)
+#   rarecloud.io/hostname   (k3s --node-name)
+#   rarecloud.io/node-ip    (k3s --node-ip / advertise-address)
+#
+# Expected keys at runtime (Ignition writes these to
+# /etc/rancher/k3s/config.yaml):
+#
+#   server: <K3S_API_URL>      # omitted on init node
+#   cluster-init: true         # only on init node
+#   node-name: <hostname>
+#   node-ip: <public_ip>
+#   advertise-address: <public_ip>
+#   bind-address: 0.0.0.0
+#   tls-san:
+#     - <public_ip>
+#     - 37.120.140.206
+#   flannel-backend: none
+#   disable-network-policy: true
+#   disable-kube-proxy: true
+#   disable: [traefik, servicelb, metrics-server]
+#   kubelet-arg: ["max-pods=250"]
+#   node-label: [<rarecloud.io/* labels>]
+#
+# This template carries NO defaults to avoid silent override conflicts with
+# the Ignition-rendered config. If Ignition fails to write the runtime
+# config, k3s-join.service will fail loudly (ConditionPathExists guard +
+# k3s server missing required flags).
