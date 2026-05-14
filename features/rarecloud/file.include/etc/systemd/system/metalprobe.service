@@ -1,0 +1,28 @@
+# Phase 5 Plan 05-06 Path IV (PIV-01): metalprobe discovery agent.
+#
+# Gated by ConditionPathExists so this unit ONLY fires on the default-image
+# discovery boot (where the served Ignition writes probe.env via prestart).
+# On the per-Server JOIN boot the served Ignition does NOT write probe.env
+# -> unit no-ops -> server proceeds directly to k3s-join.service.
+#
+# The binary at /usr/local/sbin/metalprobe is baked by the fork CI workflow
+# at build time (see .github/workflows/gardenlinux-rarecloud-image.yml in
+# rarecloud-infra repo; step "Bake metalprobe binary into features/rarecloud").
+
+[Unit]
+Description=metalprobe discovery agent (Path IV bake-in)
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/etc/metal-operator/probe.env
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/metal-operator/probe.env
+ExecStartPre=/usr/local/sbin/metalprobe-prestart.sh
+ExecStart=/usr/local/sbin/metalprobe --registry-url=${REGISTRY_URL} --server-uuid=${SERVER_UUID}
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=120
+
+[Install]
+WantedBy=multi-user.target

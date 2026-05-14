@@ -29,3 +29,8 @@ ipmitool
 jq
 openssl
 curl
+
+# Path IV (PIV-04) — dmidecode used by metalprobe-prestart.sh to read
+# DMI system-uuid and write /etc/metal-operator/probe.env for the
+# metalprobe.service unit (default-image discovery boot).
+dmidecode
